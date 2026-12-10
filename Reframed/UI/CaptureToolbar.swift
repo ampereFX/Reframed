@@ -34,6 +34,7 @@ struct CaptureToolbar: View {
       RoundedRectangle(cornerRadius: Radius.xl)
         .strokeBorder(ReframedColors.border, lineWidth: 0.5)
     )
+    .gesture(WindowDragGesture())
     .alert("Restart Recording?", isPresented: $showRestartAlert) {
       Button("Cancel", role: .cancel) {}
       Button("Restart", role: .destructive) {

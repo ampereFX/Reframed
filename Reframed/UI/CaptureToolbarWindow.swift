@@ -20,7 +20,7 @@ final class CaptureToolbarWindow: NSPanel {
 
     isOpaque = false
     backgroundColor = .clear
-    level = .screenSaver
+    level = .floating
     hasShadow = true
     isMovableByWindowBackground = true
     collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
