@@ -50,13 +50,15 @@ extension SettingsView {
       .padding(.top, -10)
 
       settingsRow(label: "Frame Rate") {
-        SegmentPicker(
-          items: fpsOptions,
-          label: { "\($0)" },
-          selection: Binding(
-            get: { options?.fps ?? 30 },
-            set: { options?.fps = $0 }
-          )
+        SliderRow(
+          value: Binding(
+            get: { Double(options?.fps ?? 30) },
+            set: { options?.fps = Int($0.rounded()) }
+          ),
+          range: 1...60,
+          step: 1,
+          formattedValue: "\(options?.fps ?? 30) FPS",
+          valueWidth: 56
         )
       }
 

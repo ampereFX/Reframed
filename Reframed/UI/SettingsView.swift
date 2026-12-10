@@ -20,8 +20,6 @@ struct SettingsView: View {
   @State var appearance: String = ConfigService.shared.appearance
   @Environment(\.colorScheme) private var colorScheme
 
-  let fpsOptions = [24, 30, 40, 50, 60]
-
   var availableMicrophones: [AudioDevice] {
     let discovery = AVCaptureDevice.DiscoverySession(
       deviceTypes: [.microphone],
