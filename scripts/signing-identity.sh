@@ -18,6 +18,9 @@ case "$1" in
   identity)
     pick
     ;;
+  type)
+    pick | sed -E 's/:.*//'
+    ;;
   team)
     pick | sed -nE 's/.*\(([A-Z0-9]{10})\).*/\1/p'
     ;;

@@ -7,9 +7,9 @@ VERSION = $(shell grep MARKETING_VERSION Config.xcconfig | cut -d'=' -f2 | tr -d
 RELEASE_DIR = $(BUILD_DIR)/Build/Products/Release
 DEBUG_DIR = $(BUILD_DIR)/Build/Products/Debug
 ADHOC_SIGN = CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGN_ENTITLEMENTS= CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES
-KEYCHAIN_IDENTITY = $(shell ./scripts/signing-identity.sh identity)
+KEYCHAIN_TYPE = $(shell ./scripts/signing-identity.sh type)
 KEYCHAIN_TEAM = $(shell ./scripts/signing-identity.sh team)
-LOCAL_SIGN = $(if $(KEYCHAIN_TEAM),CODE_SIGN_IDENTITY="$(KEYCHAIN_IDENTITY)" DEVELOPMENT_TEAM=$(KEYCHAIN_TEAM) CODE_SIGN_STYLE=Automatic,)
+LOCAL_SIGN = $(if $(KEYCHAIN_TEAM),CODE_SIGN_IDENTITY="$(KEYCHAIN_TYPE)" DEVELOPMENT_TEAM=$(KEYCHAIN_TEAM) CODE_SIGN_STYLE=Automatic,)
 
 .PHONY: build release run dev dmg dmg-release format clean help install uninstall changelog tag appcast publish
 
