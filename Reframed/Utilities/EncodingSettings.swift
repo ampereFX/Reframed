@@ -111,11 +111,11 @@ enum EncodingSettings {
     }
   }
 
-  static func aacAudioSettings(bitrate: Int = 320_000) -> [String: Any] {
+  static func aacAudioSettings(bitrate: Int = 320_000, sampleRate: Double = 48000, channelCount: Int = 2) -> [String: Any] {
     [
       AVFormatIDKey: kAudioFormatMPEG4AAC,
-      AVNumberOfChannelsKey: 2,
-      AVSampleRateKey: 48000,
+      AVNumberOfChannelsKey: channelCount,
+      AVSampleRateKey: sampleRate,
       AVEncoderBitRateKey: bitrate,
     ]
   }

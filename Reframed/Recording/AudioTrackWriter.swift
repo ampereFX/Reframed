@@ -33,12 +33,20 @@ final class AudioTrackWriter: @unchecked Sendable {
     self.clock = clock
     self.logger = Logger(label: "eu.jankuri.reframed.audio-track-writer.\(label)")
     self.queue = DispatchQueue(label: "eu.jankuri.reframed.audio-track-writer.\(label).queue", qos: .userInteractive)
-    self.outputSettings = [
-      AVFormatIDKey: kAudioFormatAppleLossless,
-      AVSampleRateKey: sampleRate,
-      AVNumberOfChannelsKey: channelCount,
-      AVEncoderBitDepthHintKey: 24,
-    ]
+    if channelCount <= 2 {
+      self.outputSettings = EncodingSettings.aacAudioSettings(
+        bitrate: channelCount == 1 ? 96_000 : 160_000,
+        sampleRate: sampleRate,
+        channelCount: channelCount
+      )
+    } else {
+      self.outputSettings = [
+        AVFormatIDKey: kAudioFormatAppleLossless,
+        AVSampleRateKey: sampleRate,
+        AVNumberOfChannelsKey: channelCount,
+        AVEncoderBitDepthHintKey: 24,
+      ]
+    }
 
     if FileManager.default.fileExists(atPath: outputURL.path) {
       try FileManager.default.removeItem(at: outputURL)
