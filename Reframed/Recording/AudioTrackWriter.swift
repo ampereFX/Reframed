@@ -7,7 +7,7 @@ final class AudioTrackWriter: @unchecked Sendable {
   private var audioInput: AVAssetWriterInput?
   private var isStarted = false
   private let outputURL: URL
-  private let outputSettings: [String: Any]
+  private let channelCount: Int?
   private let clock: SharedRecordingClock
   private let logger: Logger
   let queue: DispatchQueue
@@ -28,26 +28,12 @@ final class AudioTrackWriter: @unchecked Sendable {
   private let driftCheckInterval = 100
   private let driftCorrectionThreshold: Double = 0.005
 
-  init(outputURL: URL, label: String, sampleRate: Double, channelCount: Int, clock: SharedRecordingClock) throws {
+  init(outputURL: URL, label: String, channelCount: Int? = nil, clock: SharedRecordingClock) throws {
     self.outputURL = outputURL
     self.clock = clock
+    self.channelCount = channelCount
     self.logger = Logger(label: "eu.jankuri.reframed.audio-track-writer.\(label)")
     self.queue = DispatchQueue(label: "eu.jankuri.reframed.audio-track-writer.\(label).queue", qos: .userInteractive)
-    if channelCount <= 2 {
-      self.outputSettings = EncodingSettings.aacAudioSettings(
-        bitrate: channelCount == 1 ? 96_000 : 160_000,
-        sampleRate: sampleRate,
-        channelCount: channelCount
-      )
-    } else {
-      self.outputSettings = [
-        AVFormatIDKey: kAudioFormatAppleLossless,
-        AVSampleRateKey: sampleRate,
-        AVNumberOfChannelsKey: channelCount,
-        AVEncoderBitDepthHintKey: 24,
-      ]
-    }
-
     if FileManager.default.fileExists(atPath: outputURL.path) {
       try FileManager.default.removeItem(at: outputURL)
     }
@@ -120,6 +106,11 @@ final class AudioTrackWriter: @unchecked Sendable {
 
     if !isStarted {
       let formatHint = CMSampleBufferGetFormatDescription(sampleBuffer)
+      let channels = channelCount ?? Int(formatHint?.audioStreamBasicDescription?.mChannelsPerFrame ?? 1)
+      let outputSettings = EncodingSettings.aacAudioSettings(
+        bitrate: channels == 1 ? 96_000 : 160_000,
+        channelCount: channels
+      )
       let input = AVAssetWriterInput(mediaType: .audio, outputSettings: outputSettings, sourceFormatHint: formatHint)
       input.expectsMediaDataInRealTime = true
       assetWriter.add(input)

@@ -107,7 +107,6 @@ extension RecordingCoordinator {
       let devAudioWriter = try AudioTrackWriter(
         outputURL: FileManager.default.tempAudioURL(label: "device-audio"),
         label: "device-audio",
-        sampleRate: 48000,
         channelCount: 2,
         clock: clock
       )
@@ -140,13 +139,10 @@ extension RecordingCoordinator {
       self.webcamCapture = cam
     }
 
-    if let mic = verifiedMic, let micId = microphoneDeviceId {
-      let micFmt = MicrophoneCapture.targetFormat(deviceId: micId)
+    if let mic = verifiedMic {
       let micWriter = try AudioTrackWriter(
         outputURL: FileManager.default.tempAudioURL(label: "mic"),
         label: "mic",
-        sampleRate: micFmt?.sampleRate ?? 48000,
-        channelCount: micFmt?.channelCount ?? 1,
         clock: clock
       )
       self.micAudioWriter = micWriter
