@@ -29,10 +29,11 @@ final class ScreenCaptureSession: NSObject, SCStreamDelegate, SCStreamOutput, @u
   func start(
     target: CaptureTarget,
     display: SCDisplay,
-    displayScale: CGFloat,
+    pixelWidth: Int,
+    pixelHeight: Int,
+    scalesToFit: Bool,
     fps: Int = 60,
     hideCursor: Bool = false,
-    retinaCapture: Bool = false,
     excludedApps: [SCRunningApplication] = []
   ) async throws {
     let filter: SCContentFilter
@@ -48,24 +49,12 @@ final class ScreenCaptureSession: NSObject, SCStreamDelegate, SCStreamOutput, @u
       sourceRect = CGRect(origin: .zero, size: CGSize(width: CGFloat(window.frame.width), height: CGFloat(window.frame.height)))
     }
 
-    let baseW = Int(sourceRect.width * displayScale) & ~1
-    let baseH = Int(sourceRect.height * displayScale) & ~1
-    let pixelW: Int
-    let pixelH: Int
-    if retinaCapture {
-      pixelW = (baseW * 2) & ~1
-      pixelH = (baseH * 2) & ~1
-    } else {
-      pixelW = baseW
-      pixelH = baseH
-    }
-
     let captureFps = Int(round(Double(fps) * 1.2))
 
     let config = SCStreamConfiguration()
     config.sourceRect = sourceRect
-    config.width = pixelW
-    config.height = pixelH
+    config.width = pixelWidth
+    config.height = pixelHeight
     config.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(captureFps))
     if hdrCapture {
       config.colorSpaceName = CGColorSpace.displayP3 as CFString
@@ -78,7 +67,7 @@ final class ScreenCaptureSession: NSObject, SCStreamDelegate, SCStreamOutput, @u
     config.showsCursor = !hideCursor
     config.capturesAudio = false
     config.queueDepth = 8
-    config.scalesToFit = retinaCapture
+    config.scalesToFit = scalesToFit
 
     lastPixelBuffer = nil
 
@@ -93,9 +82,9 @@ final class ScreenCaptureSession: NSObject, SCStreamDelegate, SCStreamOutput, @u
       "Capture started",
       metadata: [
         "sourceRect": "\(sourceRect)",
-        "displayScale": "\(displayScale)",
         "targetFps": "\(fps)",
         "output_size": "\(config.width)x\(config.height)",
+        "scalesToFit": "\(scalesToFit)",
       ]
     )
   }

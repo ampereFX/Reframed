@@ -150,6 +150,7 @@
 		A2000000000000000000002D /* TimelineView+ScreenTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002D /* TimelineView+ScreenTrack.swift */; };
 		A20000000000000000000099 /* RecordingPreviewWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000099 /* RecordingPreviewWindow.swift */; };
 		A2VE00000000000000000001 /* EncodingSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2VE00000000000000000001 /* EncodingSettings.swift */; };
+		A2VE00000000000000000002 /* CaptureScaling.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2VE00000000000000000002 /* CaptureScaling.swift */; };
 		A3000000000000000000001B /* ReframedProject.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3000000000000000000001B /* ReframedProject.swift */; };
 		A3000000000000000000001C /* ProjectMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3000000000000000000001C /* ProjectMetadata.swift */; };
 		A40000000000000000000001 /* SoundEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000001 /* SoundEffect.swift */; };
@@ -400,6 +401,7 @@
 		B20000000000000000000099 /* RecordingPreviewWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPreviewWindow.swift; sourceTree = "<group>"; };
 		B2354223AAA382DB82EF31D5 /* EditorState+Zoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditorState+Zoom.swift"; sourceTree = "<group>"; };
 		B2VE00000000000000000001 /* EncodingSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncodingSettings.swift; sourceTree = "<group>"; };
+		B2VE00000000000000000002 /* CaptureScaling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureScaling.swift; sourceTree = "<group>"; };
 		B3000000000000000000001B /* ReframedProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReframedProject.swift; sourceTree = "<group>"; };
 		B3000000000000000000001C /* ProjectMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMetadata.swift; sourceTree = "<group>"; };
 		B40000000000000000000001 /* SoundEffect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEffect.swift; sourceTree = "<group>"; };
@@ -643,6 +645,7 @@
 				FB10000000000000000000D1 /* ClickSoundData.swift */,
 				FB10000000000000000000B2 /* LenientCodable.swift */,
 				B2VE00000000000000000001 /* EncodingSettings.swift */,
+				B2VE00000000000000000002 /* CaptureScaling.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -1047,6 +1050,7 @@
 				A20000000000000000000014 /* GradientPresets.swift in Sources */,
 				A20000000000000000000015 /* ExportSettings.swift in Sources */,
 				A2VE00000000000000000001 /* EncodingSettings.swift in Sources */,
+				A2VE00000000000000000002 /* CaptureScaling.swift in Sources */,
 				A20000000000000000000016 /* EditorTopBar.swift in Sources */,
 				A20000000000000000000017 /* ExportSheet.swift in Sources */,
 				A20000000000000000000018 /* PropertiesPanel.swift in Sources */,

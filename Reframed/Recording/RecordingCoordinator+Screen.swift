@@ -17,7 +17,11 @@ extension RecordingCoordinator {
     cursorMetadataRecorder: CursorMetadataRecorder? = nil,
     captureQuality: CaptureQuality = .standard,
     retinaCapture: Bool = false,
-    hdrCapture: Bool = false
+    hdrCapture: Bool = false,
+    captureResolutionMode: CaptureResolutionMode = .native,
+    captureScalePercent: Int = 100,
+    captureBitrateMode: CaptureBitrateMode = .medium,
+    captureBitrateMbps: Int = 30
   ) async throws -> Date {
     var verifiedCam: (capture: WebcamCapture, info: VerifiedCamera)?
     var verifiedMic: MicrophoneCapture?
@@ -75,12 +79,21 @@ extension RecordingCoordinator {
       sourceRect = CGRect(origin: .zero, size: CGSize(width: CGFloat(window.frame.width), height: CGFloat(window.frame.height)))
     }
 
-    pixelW = Int(round(sourceRect.width * displayScale)) & ~1
-    pixelH = Int(round(sourceRect.height * displayScale)) & ~1
+    let baseW = Int(round(sourceRect.width * displayScale))
+    let baseH = Int(round(sourceRect.height * displayScale))
+    let (scaledW, scaledH) = CaptureScaling.dimensions(
+      nativeWidth: baseW,
+      nativeHeight: baseH,
+      mode: captureResolutionMode,
+      scalePercent: captureScalePercent
+    )
+    pixelW = scaledW & ~1
+    pixelH = scaledH & ~1
     if retinaCapture {
       pixelW = (pixelW * 2) & ~1
       pixelH = (pixelH * 2) & ~1
     }
+    let downscaled = scaledW < baseW || scaledH < baseH
     recordingFPS = fps
     captureQualityUsed = captureQuality
     hdrCaptureUsed = hdrCapture
@@ -100,7 +113,9 @@ extension RecordingCoordinator {
       fps: fps,
       clock: clock,
       captureQuality: captureQuality,
-      isHDR: hdrCapture
+      isHDR: hdrCapture,
+      bitrateMode: captureBitrateMode,
+      bitrateMbps: captureBitrateMbps
     )
     self.videoWriter = vidWriter
 
@@ -132,10 +147,11 @@ extension RecordingCoordinator {
       try await session.start(
         target: target,
         display: display,
-        displayScale: displayScale,
+        pixelWidth: pixelW,
+        pixelHeight: pixelH,
+        scalesToFit: retinaCapture || downscaled,
         fps: fps,
         hideCursor: cursorMetadataRecorder != nil,
-        retinaCapture: retinaCapture,
         excludedApps: [selfApp].compactMap { $0 }
       )
     } catch {

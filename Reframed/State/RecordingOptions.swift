@@ -1,6 +1,66 @@
 import AVFoundation
 import SwiftUI
 
+enum CaptureResolutionMode: String, CaseIterable, Sendable, Codable, Identifiable {
+  case native
+  case uhd4k
+  case qhd1440
+  case fhd1080
+  case custom
+
+  var id: Self { self }
+
+  var label: String {
+    switch self {
+    case .native: "Native"
+    case .uhd4k: "4K"
+    case .qhd1440: "1440p"
+    case .fhd1080: "1080p"
+    case .custom: "Custom"
+    }
+  }
+
+  var targetWidth: Int? {
+    switch self {
+    case .native: nil
+    case .uhd4k: 3840
+    case .qhd1440: 2560
+    case .fhd1080: 1920
+    case .custom: nil
+    }
+  }
+}
+
+enum CaptureBitrateMode: String, CaseIterable, Sendable, Codable, Identifiable {
+  case low
+  case medium
+  case high
+  case maximum
+  case custom
+
+  var id: Self { self }
+
+  var label: String {
+    switch self {
+    case .low: "Low"
+    case .medium: "Medium"
+    case .high: "High"
+    case .maximum: "Maximum"
+    case .custom: "Custom"
+    }
+  }
+
+  var bitsPerPixel: Double? {
+    switch self {
+    case .low: 3
+    case .medium: 5
+    case .high: 8
+    case .maximum: 12
+    case .custom: nil
+    }
+  }
+}
+
 enum CaptureQuality: String, CaseIterable, Sendable, Codable {
   case standard
   case high
@@ -68,6 +128,22 @@ final class RecordingOptions {
     didSet { ConfigService.shared.captureQuality = captureQuality.rawValue }
   }
 
+  var captureResolutionMode: CaptureResolutionMode {
+    didSet { ConfigService.shared.captureResolutionMode = captureResolutionMode.rawValue }
+  }
+
+  var captureScalePercent: Int {
+    didSet { ConfigService.shared.captureScalePercent = captureScalePercent }
+  }
+
+  var captureBitrateMode: CaptureBitrateMode {
+    didSet { ConfigService.shared.captureBitrateMode = captureBitrateMode.rawValue }
+  }
+
+  var captureBitrateMbps: Int {
+    didSet { ConfigService.shared.captureBitrateMbps = captureBitrateMbps }
+  }
+
   var captureSystemAudio: Bool {
     didSet { ConfigService.shared.captureSystemAudio = captureSystemAudio }
   }
@@ -122,6 +198,10 @@ final class RecordingOptions {
     rememberLastSelection = config.rememberLastSelection
     fps = config.fps
     captureQuality = CaptureQuality(rawValue: config.captureQuality) ?? .standard
+    captureResolutionMode = CaptureResolutionMode(rawValue: config.captureResolutionMode) ?? .native
+    captureScalePercent = config.captureScalePercent
+    captureBitrateMode = CaptureBitrateMode(rawValue: config.captureBitrateMode) ?? .medium
+    captureBitrateMbps = config.captureBitrateMbps
     captureSystemAudio = config.captureSystemAudio
     retinaCapture = config.retinaCapture
     dimOuterArea = config.dimOuterArea

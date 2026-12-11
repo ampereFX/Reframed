@@ -45,6 +45,26 @@ final class ConfigService {
     set { data.captureQuality = newValue; save() }
   }
 
+  var captureResolutionMode: String {
+    get { data.captureResolutionMode }
+    set { data.captureResolutionMode = newValue; save() }
+  }
+
+  var captureScalePercent: Int {
+    get { data.captureScalePercent }
+    set { data.captureScalePercent = newValue; save() }
+  }
+
+  var captureBitrateMode: String {
+    get { data.captureBitrateMode }
+    set { data.captureBitrateMode = newValue; save() }
+  }
+
+  var captureBitrateMbps: Int {
+    get { data.captureBitrateMbps }
+    set { data.captureBitrateMbps = newValue; save() }
+  }
+
   var cameraDeviceId: String? {
     get { data.cameraDeviceId }
     set { data.cameraDeviceId = newValue; save() }
@@ -171,6 +191,10 @@ private struct ConfigData: Codable {
   var rememberLastSelection: Bool = true
   var fps: Int = 60
   var captureQuality: String = "standard"
+  var captureResolutionMode: String = "native"
+  var captureScalePercent: Int = 100
+  var captureBitrateMode: String = "medium"
+  var captureBitrateMbps: Int = 30
   var captureSystemAudio: Bool = false
   var cameraDeviceId: String? = nil
   var cameraMaximumResolution: String = "1080p"

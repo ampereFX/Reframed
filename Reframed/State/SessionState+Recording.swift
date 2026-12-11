@@ -79,7 +79,11 @@ extension SessionState {
       cursorMetadataRecorder: metadataRecorder,
       captureQuality: options.captureQuality,
       retinaCapture: options.retinaCapture,
-      hdrCapture: options.hdrCapture
+      hdrCapture: options.hdrCapture,
+      captureResolutionMode: options.captureResolutionMode,
+      captureScalePercent: options.captureScalePercent,
+      captureBitrateMode: options.captureBitrateMode,
+      captureBitrateMbps: options.captureBitrateMbps
     )
 
     metadataRecorder.start()
@@ -122,7 +126,9 @@ extension SessionState {
       existingWebcam: attachExistingWebcam(),
       captureQuality: options.captureQuality,
       retinaCapture: options.retinaCapture,
-      hdrCapture: options.hdrCapture
+      hdrCapture: options.hdrCapture,
+      captureBitrateMode: options.captureBitrateMode,
+      captureBitrateMbps: options.captureBitrateMbps
     )
 
     let box = await coordinator.getWebcamCaptureSessionBox()

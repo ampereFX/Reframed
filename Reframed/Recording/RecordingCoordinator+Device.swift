@@ -13,7 +13,9 @@ extension RecordingCoordinator {
     existingWebcam: (WebcamCapture, VerifiedCamera)? = nil,
     captureQuality: CaptureQuality = .standard,
     retinaCapture: Bool = false,
-    hdrCapture: Bool = false
+    hdrCapture: Bool = false,
+    captureBitrateMode: CaptureBitrateMode = .medium,
+    captureBitrateMbps: Int = 30
   ) async throws -> Date {
     var verifiedCam: (capture: WebcamCapture, info: VerifiedCamera)?
     var verifiedMic: MicrophoneCapture?
@@ -94,7 +96,9 @@ extension RecordingCoordinator {
       fps: fps,
       clock: clock,
       captureQuality: captureQuality,
-      isHDR: hdrCapture
+      isHDR: hdrCapture,
+      bitrateMode: captureBitrateMode,
+      bitrateMbps: captureBitrateMbps
     )
     self.videoWriter = vidWriter
     deviceCapture.attachVideoWriter(vidWriter)

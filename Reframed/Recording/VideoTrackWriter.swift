@@ -34,7 +34,9 @@ final class VideoTrackWriter: @unchecked Sendable {
     clock: SharedRecordingClock,
     captureQuality: CaptureQuality = .standard,
     isWebcam: Bool = false,
-    isHDR: Bool = false
+    isHDR: Bool = false,
+    bitrateMode: CaptureBitrateMode = .medium,
+    bitrateMbps: Int = 30
   ) throws {
     self.outputURL = outputURL
     self.clock = clock
@@ -53,7 +55,9 @@ final class VideoTrackWriter: @unchecked Sendable {
       height: height,
       fps: fps,
       isWebcam: isWebcam,
-      isHDR: isHDR
+      isHDR: isHDR,
+      bitrateMode: bitrateMode,
+      bitrateMbps: bitrateMbps
     )
 
     if isHDR {

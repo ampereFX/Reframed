@@ -56,17 +56,29 @@ enum EncodingSettings {
     height: Int,
     fps: Int,
     isWebcam: Bool,
-    isHDR: Bool = false
+    isHDR: Bool = false,
+    bitrateMode: CaptureBitrateMode = .medium,
+    bitrateMbps: Int = 30
   ) -> [String: Any] {
     switch quality {
     case .standard:
-      let bitRateMultiplier = isWebcam ? 2 : (isHDR ? 7 : 5)
+      let bitrate: Int
+      if isWebcam {
+        bitrate = width * height * 2
+      } else if bitrateMode == .custom {
+        bitrate = bitrateMbps * 1_000_000
+      } else {
+        let fpsScale = min(max(Double(fps) / 30.0, 0.2), 2.0)
+        let multiplier = bitrateMode.bitsPerPixel ?? 5
+        let effective = isHDR ? max(multiplier, 7) : multiplier
+        bitrate = Int(Double(width * height) * effective * fpsScale)
+      }
       var settings: [String: Any] = [
         AVVideoCodecKey: AVVideoCodecType.hevc,
         AVVideoWidthKey: width,
         AVVideoHeightKey: height,
         AVVideoCompressionPropertiesKey: [
-          AVVideoAverageBitRateKey: width * height * bitRateMultiplier,
+          AVVideoAverageBitRateKey: bitrate,
           AVVideoProfileLevelKey: kVTProfileLevel_HEVC_Main10_AutoLevel,
           AVVideoExpectedSourceFrameRateKey: fps,
           AVVideoAllowFrameReorderingKey: false,

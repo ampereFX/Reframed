@@ -49,6 +49,66 @@ extension SettingsView {
       .foregroundStyle(ReframedColors.secondaryText)
       .padding(.top, -10)
 
+      settingsRow(label: "Capture Resolution") {
+        Dropdown(
+          selectedLabel: (options?.captureResolutionMode ?? .native).label,
+          selection: Binding(
+            get: { options?.captureResolutionMode ?? .native },
+            set: { options?.captureResolutionMode = $0 }
+          )
+        ) {
+          ForEach(CaptureResolutionMode.allCases, id: \.self) { mode in
+            Button(mode.label) {
+              options?.captureResolutionMode = mode
+            }
+          }
+        }
+      }
+
+      if (options?.captureResolutionMode ?? .native) == .custom {
+        SliderRow(
+          value: Binding(
+            get: { Double(options?.captureScalePercent ?? 100) },
+            set: { options?.captureScalePercent = Int($0.rounded()) }
+          ),
+          range: 10...100,
+          step: 5,
+          formattedValue: "\(options?.captureScalePercent ?? 100)%",
+          valueWidth: 48
+        )
+      }
+
+      if !(options?.captureQuality ?? .standard).isProRes {
+        settingsRow(label: "Bitrate") {
+          SegmentPicker(
+            items: CaptureBitrateMode.allCases,
+            label: { $0.label },
+            selection: Binding(
+              get: { options?.captureBitrateMode ?? .medium },
+              set: { options?.captureBitrateMode = $0 }
+            )
+          )
+        }
+
+        Text("Bitrate adapts to frame rate and resolution. Custom sets a fixed target.")
+          .font(.system(size: FontSize.xs))
+          .foregroundStyle(ReframedColors.secondaryText)
+          .padding(.top, -10)
+
+        if (options?.captureBitrateMode ?? .medium) == .custom {
+          SliderRow(
+            value: Binding(
+              get: { Double(options?.captureBitrateMbps ?? 30) },
+              set: { options?.captureBitrateMbps = Int($0.rounded()) }
+            ),
+            range: 2...150,
+            step: 1,
+            formattedValue: "\(options?.captureBitrateMbps ?? 30) Mbit/s",
+            valueWidth: 76
+          )
+        }
+      }
+
       settingsRow(label: "Frame Rate") {
         SliderRow(
           value: Binding(
