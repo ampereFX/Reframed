@@ -15,13 +15,15 @@ pick() {
 }
 
 # The team ID xcodebuild matches against lives in the certificate OU field,
-# not in the parenthetical of the common name.
+# not in the parenthetical of the common name. openssl prints the subject either
+# slash-separated (/OU=X/) or comma-separated (OU=X, ...), so match the OU value
+# directly and emit nothing when it is absent (falls back to ad-hoc signing).
 team_from_cert() {
   identity="$1"
   [ -z "$identity" ] && return 0
   security find-certificate -c "$identity" -p 2>/dev/null \
     | openssl x509 -noout -subject 2>/dev/null \
-    | sed -E 's|.*/OU=([^/]+).*|\1|'
+    | grep -oE 'OU=[A-Za-z0-9]+' | head -1 | sed -E 's/^OU=//'
 }
 
 case "$1" in
