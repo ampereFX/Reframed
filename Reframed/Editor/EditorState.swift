@@ -89,6 +89,8 @@ final class EditorState {
 
   let logger = Logger(label: "eu.jankuri.reframed.editor-state")
   var pendingSaveTask: Task<Void, Never>?
+  var initialEditorSettings: EditorStateData?
+  var hasLoadedEditorSettings = false
 
   var systemAudioVolume: Float = 1.0
   var micAudioVolume: Float = 1.0
@@ -181,8 +183,21 @@ final class EditorState {
     self.result = project.recordingResult
     self.playerController = SyncedPlayerController(result: project.recordingResult)
     self.projectName = project.name
+    self.initialEditorSettings = project.metadata.editorState ?? loadEditorDefaults()
+    loadInitialAppearance()
+  }
 
-    if let saved = project.metadata.editorState {
+  init(result: RecordingResult) {
+    self.project = nil
+    self.result = result
+    self.playerController = SyncedPlayerController(result: result)
+    self.projectName = result.screenVideoURL.deletingPathExtension().lastPathComponent
+    self.initialEditorSettings = loadEditorDefaults()
+    loadInitialAppearance()
+  }
+
+  private func loadInitialAppearance() {
+    if let saved = initialEditorSettings {
       self.backgroundStyle = saved.backgroundStyle
       self.canvasAspect = saved.canvasAspect ?? .original
       self.padding = saved.padding
@@ -199,13 +214,13 @@ final class EditorState {
       self.cameraLayout = saved.cameraLayout
       self.webcamEnabled = saved.webcamEnabled ?? true
       self.backgroundImageFillMode = saved.backgroundImageFillMode ?? .fill
-      if case .image(let filename) = saved.backgroundStyle {
-        let url = project.bundleURL.appendingPathComponent(filename)
+      if case .image(let filename) = saved.backgroundStyle, let bundleURL = project?.bundleURL {
+        let url = bundleURL.appendingPathComponent(filename)
         self.backgroundImage = NSImage(contentsOf: url)
       }
       self.cameraBackgroundStyle = saved.cameraBackgroundStyle ?? .none
-      if case .image(let filename) = saved.cameraBackgroundStyle {
-        let url = project.bundleURL.appendingPathComponent(filename)
+      if case .image(let filename) = saved.cameraBackgroundStyle, let bundleURL = project?.bundleURL {
+        let url = bundleURL.appendingPathComponent(filename)
         self.cameraBackgroundImage = NSImage(contentsOf: url)
       }
       if let captionSettings = saved.captionSettings {
@@ -233,13 +248,6 @@ final class EditorState {
     }
   }
 
-  init(result: RecordingResult) {
-    self.project = nil
-    self.result = result
-    self.playerController = SyncedPlayerController(result: result)
-    self.projectName = result.screenVideoURL.deletingPathExtension().lastPathComponent
-  }
-
   func setup() async {
     await playerController.loadDuration()
     await playerController.computeDriftRatios()
@@ -264,7 +272,8 @@ final class EditorState {
       }
     }
 
-    if let saved = project?.metadata.editorState {
+    let usingDefaults = project?.metadata.editorState == nil
+    if let saved = initialEditorSettings {
       let start = CMTime(seconds: saved.trimStartSeconds, preferredTimescale: 600)
       let end = CMTime(seconds: saved.trimEndSeconds, preferredTimescale: 600)
       if CMTimeCompare(start, .zero) >= 0 && CMTimeCompare(end, start) > 0 {
@@ -272,7 +281,7 @@ final class EditorState {
         trimEnd = CMTimeMinimum(end, playerController.duration)
         playerController.trimEnd = trimEnd
       }
-      if let cursorSettings = saved.cursorSettings {
+      if let cursorSettings = saved.cursorSettings, !usingDefaults || cursorMetadataProvider != nil {
         showCursor = cursorSettings.showCursor
         cursorStyle = CursorStyle(rawValue: cursorSettings.cursorStyleRaw) ?? .centerDefault
         cursorSize = cursorSettings.cursorSize
@@ -291,7 +300,7 @@ final class EditorState {
         clickSoundVolume = cursorSettings.clickSoundVolume
         clickSoundStyle = ClickSoundStyle(rawValue: cursorSettings.clickSoundStyleRaw) ?? .click001
       }
-      if let zoomSettings = saved.zoomSettings {
+      if let zoomSettings = saved.zoomSettings, !usingDefaults || cursorMetadataProvider != nil {
         zoomEnabled = zoomSettings.zoomEnabled
         autoZoomEnabled = zoomSettings.autoZoomEnabled
         zoomFollowCursor = zoomSettings.zoomFollowCursor
@@ -300,9 +309,11 @@ final class EditorState {
         zoomDwellThreshold = zoomSettings.dwellThreshold
         if !zoomSettings.keyframes.isEmpty {
           zoomTimeline = ZoomTimeline(keyframes: zoomSettings.keyframes)
+        } else if usingDefaults && zoomEnabled && autoZoomEnabled {
+          generateAutoZoom()
         }
       }
-      if let animSettings = saved.animationSettings {
+      if let animSettings = saved.animationSettings, !usingDefaults || cursorMetadataProvider != nil {
         cursorMovementEnabled = animSettings.cursorMovementEnabled
         cursorMovementSpeed = animSettings.cursorMovementSpeed
         useSystemCursor = animSettings.useSystemCursor
@@ -344,6 +355,9 @@ final class EditorState {
       syncAudioVolumes()
       syncNoiseReduction()
       regenerateSmoothedCursor()
+      if usingDefaults && hasWebcam {
+        clampCameraPosition()
+      }
     } else if hasWebcam {
       setCameraCorner(.bottomRight)
     }
@@ -358,6 +372,7 @@ final class EditorState {
       history.pushSnapshot(createSnapshot())
     }
 
+    hasLoadedEditorSettings = true
     startAutoSave()
   }
 }

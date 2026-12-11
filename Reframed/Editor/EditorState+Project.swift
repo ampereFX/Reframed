@@ -59,9 +59,12 @@ extension EditorState {
   }
 
   func saveState() {
+    guard hasLoadedEditorSettings else { return }
+    let snapshot = createSnapshot()
+    rememberEditorDefaults(snapshot)
     guard let project else { return }
     do {
-      try project.saveEditorState(createSnapshot())
+      try project.saveEditorState(snapshot)
     } catch {
       logger.error("Failed to save editor state: \(error)")
     }

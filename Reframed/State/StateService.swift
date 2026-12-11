@@ -109,6 +109,15 @@ final class StateService {
     }
   }
 
+  var editorDefaults: EditorStateData? {
+    get { data.editorDefaults }
+    set { data.editorDefaults = newValue; save() }
+  }
+
+  func editorBackgroundURL(camera: Bool) -> URL {
+    fileURL.deletingLastPathComponent().appendingPathComponent(camera ? "editor-camera-background" : "editor-background")
+  }
+
   private init() {
     let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".reframed", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -156,4 +165,5 @@ private struct StateData: Codable {
   var recordingPreviewPosition: PointData? = nil
   var recordingPreviewHeight: CGFloat? = nil
   var editorWindowFrame: RectData? = nil
+  var editorDefaults: EditorStateData? = nil
 }

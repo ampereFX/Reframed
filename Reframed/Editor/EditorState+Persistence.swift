@@ -77,7 +77,7 @@ extension EditorState {
       )
     }
     var captionSettings: CaptionSettingsData?
-    if !captionSegments.isEmpty {
+    if hasSystemAudio || hasMicAudio || !captionSegments.isEmpty {
       captionSettings = CaptionSettingsData(
         enabled: captionsEnabled,
         fontSize: captionFontSize,
@@ -125,6 +125,101 @@ extension EditorState {
       captionSegments: captionSegments.isEmpty ? nil : captionSegments,
       spotlightRegions: spotlightRegions.isEmpty ? nil : spotlightRegions
     )
+  }
+
+  func loadEditorDefaults() -> EditorStateData? {
+    guard var settings = StateService.shared.editorDefaults else { return nil }
+    if case .image(let filename) = settings.backgroundStyle, !restoreEditorBackground(filename, camera: false) {
+      settings.backgroundStyle = backgroundStyle
+    }
+    if case .image(let filename) = settings.cameraBackgroundStyle, !restoreEditorBackground(filename, camera: true) {
+      settings.cameraBackgroundStyle = nil
+    }
+    return settings
+  }
+
+  private func restoreEditorBackground(_ filename: String, camera: Bool) -> Bool {
+    guard let bundleURL = project?.bundleURL, (filename as NSString).lastPathComponent == filename else { return false }
+    let source = StateService.shared.editorBackgroundURL(camera: camera)
+    let destination = bundleURL.appendingPathComponent(filename)
+    return copyEditorBackground(from: source, to: destination)
+  }
+
+  private func copyEditorBackground(from source: URL?, to destination: URL) -> Bool {
+    guard let source else { return false }
+    if FileManager.default.contentsEqual(atPath: source.path, andPath: destination.path) { return true }
+    do {
+      try Data(contentsOf: source).write(to: destination, options: .atomic)
+      return true
+    } catch {
+      logger.warning("Failed to copy editor background: \(error)")
+      return false
+    }
+  }
+
+  func rememberEditorDefaults(_ snapshot: EditorStateData) {
+    let state = StateService.shared
+    let previous = state.editorDefaults
+    var settings = snapshot
+    settings.trimStartSeconds = 0
+    settings.trimEndSeconds = 0
+    settings.systemAudioRegions = nil
+    settings.micAudioRegions = nil
+    settings.cameraRegions = nil
+    settings.cameraFullscreenRegions = nil
+    settings.videoRegions = nil
+    settings.captionSegments = nil
+    settings.spotlightRegions = nil
+    settings.zoomSettings?.keyframes = []
+    settings.audioSettings?.cachedNoiseReductionIntensity = nil
+
+    settings.cursorSettings = settings.cursorSettings ?? previous?.cursorSettings
+    settings.zoomSettings = settings.zoomSettings ?? previous?.zoomSettings
+    settings.animationSettings = settings.animationSettings ?? previous?.animationSettings
+    settings.captionSettings = settings.captionSettings ?? previous?.captionSettings
+
+    if var audio = settings.audioSettings, let priorAudio = previous?.audioSettings {
+      if !hasMicAudio {
+        audio.micAudioVolume = priorAudio.micAudioVolume
+        audio.micAudioMuted = priorAudio.micAudioMuted
+        audio.micNoiseReductionEnabled = priorAudio.micNoiseReductionEnabled
+        audio.micNoiseReductionIntensity = priorAudio.micNoiseReductionIntensity
+      }
+      if !hasSystemAudio {
+        audio.systemAudioVolume = priorAudio.systemAudioVolume
+        audio.systemAudioMuted = priorAudio.systemAudioMuted
+      }
+      settings.audioSettings = audio
+    } else {
+      settings.audioSettings = settings.audioSettings ?? previous?.audioSettings
+    }
+    if !(hasMicAudio && hasSystemAudio), let source = previous?.captionSettings?.audioSource {
+      settings.captionSettings?.audioSource = source
+    }
+
+    if case .image = settings.backgroundStyle,
+      !copyEditorBackground(from: backgroundImageURL(), to: state.editorBackgroundURL(camera: false))
+    {
+      settings.backgroundStyle = previous?.backgroundStyle ?? .solidColor(CodableColor(r: 0, g: 0, b: 0))
+    }
+    if !hasWebcam, let previous {
+      settings.cameraAspect = previous.cameraAspect
+      settings.cameraCornerRadius = previous.cameraCornerRadius
+      settings.cameraBorderWidth = previous.cameraBorderWidth
+      settings.cameraBorderColor = previous.cameraBorderColor
+      settings.cameraShadow = previous.cameraShadow
+      settings.cameraMirrored = previous.cameraMirrored
+      settings.cameraFullscreenFillMode = previous.cameraFullscreenFillMode
+      settings.cameraFullscreenAspect = previous.cameraFullscreenAspect
+      settings.cameraLayout = previous.cameraLayout
+      settings.webcamEnabled = previous.webcamEnabled
+      settings.cameraBackgroundStyle = previous.cameraBackgroundStyle
+    } else if case .image = settings.cameraBackgroundStyle,
+      !copyEditorBackground(from: cameraBackgroundImageURL(), to: state.editorBackgroundURL(camera: true))
+    {
+      settings.cameraBackgroundStyle = previous?.cameraBackgroundStyle
+    }
+    state.editorDefaults = settings
   }
 
   func restoreFromSnapshot(_ data: EditorStateData) {
@@ -418,10 +513,11 @@ extension EditorState {
       _ = self.captionShowBackground
       _ = self.captionPosition
       _ = self.captionMaxWordsPerLine
+      _ = self.captionModel
       _ = self.captionLanguage
       _ = self.captionAudioSource
-    } onChange: {
-      Task { @MainActor [weak self] in
+    } onChange: { [weak self] in
+      Task { @MainActor in
         guard let self else { return }
         self.syncVideoRegionsToPlayer()
         self.playerController.previewMode = self.isPreviewMode
