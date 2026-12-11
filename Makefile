@@ -6,7 +6,7 @@ BUILD_DIR = .build
 VERSION = $(shell grep MARKETING_VERSION Config.xcconfig | cut -d'=' -f2 | tr -d ' ')
 RELEASE_DIR = $(BUILD_DIR)/Build/Products/Release
 DEBUG_DIR = $(BUILD_DIR)/Build/Products/Debug
-ADHOC_SIGN = CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual
+ADHOC_SIGN = CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGN_ENTITLEMENTS= CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES
 
 .PHONY: build release run dev dmg dmg-release format clean help install uninstall changelog tag appcast publish
 
@@ -14,11 +14,11 @@ all: help
 
 build:
 	@xcodebuild -project Reframed.xcodeproj -scheme $(SCHEME) -configuration Debug build -quiet -derivedDataPath $(BUILD_DIR) -destination '$(DESTINATION)' \
-	|| { echo "Code signing unavailable - retrying with ad-hoc signature"; xcodebuild -project Reframed.xcodeproj -scheme $(SCHEME) -configuration Debug build -quiet -derivedDataPath $(BUILD_DIR) -destination '$(DESTINATION)' $(ADHOC_SIGN); }
+	|| { echo "Signing unavailable - retrying with ad-hoc signature"; xcodebuild -project Reframed.xcodeproj -scheme $(SCHEME) -configuration Debug build -quiet -derivedDataPath $(BUILD_DIR) -destination '$(DESTINATION)' $(ADHOC_SIGN); }
 
 release:
 	@xcodebuild -project Reframed.xcodeproj -scheme $(SCHEME) -configuration Release build -quiet -derivedDataPath $(BUILD_DIR) -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
-	|| { echo "Code signing unavailable - retrying with ad-hoc signature"; xcodebuild -project Reframed.xcodeproj -scheme $(SCHEME) -configuration Release build -quiet -derivedDataPath $(BUILD_DIR) -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO $(ADHOC_SIGN); }
+	|| { echo "Signing unavailable - retrying with ad-hoc signature"; xcodebuild -project Reframed.xcodeproj -scheme $(SCHEME) -configuration Release build -quiet -derivedDataPath $(BUILD_DIR) -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO $(ADHOC_SIGN); }
 
 run: release
 	@open $(RELEASE_DIR)/$(APP_NAME).app
